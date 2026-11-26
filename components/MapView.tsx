@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, ZoomControl, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CATEGORIES, getCategory } from '@/lib/categories'
@@ -88,9 +88,11 @@ export default function MapView({ stalls, compact = false }: { stalls: StallPin[
         zoom={compact ? 16 : 5}
         scrollWheelZoom={!compact}
         className="h-full w-full"
-        zoomControl={!compact}
+        zoomControl={false}
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+        {/* bottom-left so the search bar never covers it on phones */}
+        {!compact && <ZoomControl position="bottomleft" />}
         {!compact && <FitToStalls stalls={stalls} skip={!!me} />}
         <FlyTo target={fly} />
         {me && (
@@ -136,7 +138,7 @@ export default function MapView({ stalls, compact = false }: { stalls: StallPin[
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="🔍 Search a thela, tapri, landmark…"
-                className="input max-w-md shadow-pop-sm"
+                className="input max-w-md py-2 shadow-pop-sm"
               />
               <span className="sticker hidden shrink-0 self-center bg-haldi text-sm sm:inline-block">
                 {visible.length} adda{visible.length === 1 ? '' : 's'}
@@ -158,7 +160,7 @@ export default function MapView({ stalls, compact = false }: { stalls: StallPin[
             </div>
           </div>
 
-          <div className="absolute bottom-6 right-3 z-[500] flex flex-col items-end gap-2">
+          <div className="absolute bottom-7 right-3 z-[500] flex flex-col items-end gap-2">
             {geoError && <span className="sticker bg-white text-xs">{geoError}</span>}
             <button onClick={locate} disabled={locating} className="btn-masala">
               {locating ? '⏳ Dhoondh rahe…' : '📍 Near me'}

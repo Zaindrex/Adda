@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getUserAndProfile } from '@/lib/supabase/server'
 import Avatar from './Avatar'
+import MobileMenu from './MobileMenu'
 
 export default async function Navbar() {
   const { user, profile } = await getUserAndProfile()
@@ -16,30 +17,36 @@ export default async function Navbar() {
           </span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <NavLink href="/leaderboard" emoji="👑" label="Leaderboard" />
-          {user && <NavLink href="/dashboard" emoji="🎒" label="Dashboard" />}
-          {isAdmin && <NavLink href="/admin" emoji="🛡️" label="Admin" />}
+        <div className="ml-auto flex items-center gap-2">
+          {/* tablet / desktop links */}
+          <div className="hidden items-center gap-2 sm:flex">
+            <NavLink href="/leaderboard" emoji="👑" label="Leaderboard" />
+            {user && <NavLink href="/dashboard" emoji="🎒" label="Dashboard" />}
+            {isAdmin && <NavLink href="/admin" emoji="🛡️" label="Admin" />}
+          </div>
+
           <Link href="/submit" className="btn-masala px-3 py-1.5 text-sm">
             + <span className="hidden sm:inline">Add Adda</span>
             <span className="sm:hidden">Add</span>
           </Link>
+
           {user ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <Link href="/dashboard" aria-label="Your dashboard">
                 <Avatar name={profile?.display_name} url={profile?.avatar_url} size={36} />
               </Link>
-              <form action="/auth/signout" method="post">
-                <button className="hidden text-sm font-bold underline decoration-2 underline-offset-2 hover:text-masala sm:block">
-                  Logout
-                </button>
+              <form action="/auth/signout" method="post" className="hidden sm:block">
+                <button className="text-sm font-bold underline decoration-2 underline-offset-2 hover:text-masala">Logout</button>
               </form>
             </div>
           ) : (
-            <Link href="/login" className="btn-white px-3 py-1.5 text-sm">
+            <Link href="/login" className="btn-white hidden px-3 py-1.5 text-sm sm:inline-flex">
               Login
             </Link>
           )}
+
+          {/* phone menu */}
+          <MobileMenu loggedIn={!!user} isAdmin={isAdmin} />
         </div>
       </nav>
     </header>

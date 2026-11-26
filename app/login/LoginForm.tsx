@@ -1,23 +1,36 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+
+const RESEND_AFTER = 60 // seconds
 
 export default function LoginForm({ next, hadError }: { next: string; hadError: boolean }) {
   const supabase = createClient()
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
-  const [loading, setLoading] = useState<'google' | 'email' | null>(null)
+  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [code, setCode] = useState('')
+  const [loading, setLoading] = useState<'google' | 'send' | 'verify' | null>(null)
   const [error, setError] = useState(hadError ? 'Login fail ho gaya. Phir se try karo.' : '')
+  const [cooldown, setCooldown] = useState(0)
+  const codeRef = useRef<HTMLInputElement>(null)
 
-  const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [cooldown])
+
+  useEffect(() => {
+    if (step === 'code') codeRef.current?.focus()
+  }, [step])
 
   async function google() {
     setLoading('google')
     setError('')
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: redirectTo() },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     })
     if (error) {
       setError(error.message)
@@ -25,37 +38,104 @@ export default function LoginForm({ next, hadError }: { next: string; hadError: 
     }
   }
 
-  async function magic(e: React.FormEvent) {
-    e.preventDefault()
-    setLoading('email')
+  async function sendCode(e?: React.FormEvent) {
+    e?.preventDefault()
+    setLoading('send')
     setError('')
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: redirectTo() },
+      // the redirect keeps the email's link working too (Supabase's default template only has a link
+      // until custom SMTP is set up and {{ .Token }} is added to the template)
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     })
     setLoading(null)
-    if (error) setError(error.message)
-    else setSent(true)
+    if (error) {
+      setError(
+        error.status === 429 ? 'Bahut saare codes maang liye. Thodi der baad try karo.' : error.message,
+      )
+      return
+    }
+    setCode('')
+    setStep('code')
+    setCooldown(RESEND_AFTER)
   }
 
-  if (sent) {
+  async function verify(e: React.FormEvent) {
+    e.preventDefault()
+    const token = code.replace(/\D/g, '')
+    if (token.length < 6) return setError('Poora code daalo.')
+    setLoading('verify')
+    setError('')
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' })
+    if (error) {
+      setLoading(null)
+      setError(
+        /expired|invalid/i.test(error.message)
+          ? 'Code galat hai ya expire ho gaya. Dobara check karo, ya naya code mangao.'
+          : error.message,
+      )
+      return
+    }
+    window.location.assign(next)
+  }
+
+  if (step === 'code') {
     return (
-      <div className="mt-6 rounded-xl border-[3px] border-ink bg-pudina p-5">
-        <div className="text-4xl">📬</div>
-        <div className="mt-2 font-display text-xl font-extrabold">Inbox check karo!</div>
-        <p className="mt-1">
-          We sent a confirmation link to <b>{email}</b>. Open it <b>in this same browser</b> to finish logging in.
-        </p>
-        <button onClick={() => setSent(false)} className="mt-3 text-sm font-bold underline">
-          Wrong email? Go back
+      <form onSubmit={verify} className="mt-6 space-y-4">
+        <div className="rounded-xl border-[3px] border-ink bg-pudina p-4">
+          <div className="font-display text-lg font-extrabold">📬 Code bhej diya!</div>
+          <p className="mt-1 text-sm">
+            Check <b className="break-all">{email}</b> and enter the code below. (Email mein sirf link hai? Usse bhi login ho jayega, isi browser mein kholo.) Spam folder bhi dekh lena.
+          </p>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="otp">
+            Login code
+          </label>
+          <input
+            ref={codeRef}
+            id="otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={8}
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            placeholder="123456"
+            className="input text-center font-display text-2xl font-extrabold tracking-[0.4em]"
+          />
+        </div>
+
+        <button disabled={!!loading} className="btn-haldi w-full py-3">
+          {loading === 'verify' ? 'Check kar rahe…' : '✅ Verify & login'}
         </button>
-      </div>
+
+        {error && <p className="rounded-lg border-2 border-ink bg-masala/15 p-2 text-sm font-bold">{error}</p>}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+          <button
+            type="button"
+            onClick={() => {
+              setStep('email')
+              setError('')
+            }}
+            className="underline"
+          >
+            ← Wrong email?
+          </button>
+          <button type="button" onClick={() => sendCode()} disabled={cooldown > 0 || !!loading} className="underline disabled:no-underline disabled:opacity-50">
+            {cooldown > 0 ? `Resend in ${cooldown}s` : loading === 'send' ? 'Bhej rahe…' : 'Resend code'}
+          </button>
+        </div>
+      </form>
     )
   }
 
   return (
     <div className="mt-6 space-y-5">
-      <button onClick={google} disabled={!!loading} className="btn-white w-full py-3 text-lg">
+      <button onClick={google} disabled={!!loading} className="btn-white w-full py-3 text-base sm:text-lg">
         <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden>
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
           <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
@@ -69,7 +149,7 @@ export default function LoginForm({ next, hadError }: { next: string; hadError: 
         <span className="h-[3px] flex-1 rounded bg-ink/15" /> ya phir <span className="h-[3px] flex-1 rounded bg-ink/15" />
       </div>
 
-      <form onSubmit={magic} className="space-y-3">
+      <form onSubmit={sendCode} className="space-y-3">
         <label className="label" htmlFor="email">
           Email (Gmail chalega)
         </label>
@@ -77,13 +157,14 @@ export default function LoginForm({ next, hadError }: { next: string; hadError: 
           id="email"
           type="email"
           required
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tum@gmail.com"
           className="input"
         />
         <button disabled={!!loading} className="btn-haldi w-full py-3">
-          {loading === 'email' ? 'Bhej rahe…' : '✉️ Send me a confirmation link'}
+          {loading === 'send' ? 'Bhej rahe…' : '🔢 Send me a login code'}
         </button>
       </form>
 

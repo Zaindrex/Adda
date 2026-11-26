@@ -6,7 +6,7 @@ A bold, playful map of the street food that's too small for Google Maps: thele, 
 - 📸 **Add an Adda**: photo plus GPS location (draggable pin) plus your own rating and review, in one go
 - 🚫 **No duplicates**: the database blocks any stall that has a similar name within 50 m, or the same category within 10 m. Users see a live warning while they fill in the form.
 - 🛡️ **Admin approval**: nothing goes live until an admin approves it. Admins get an approve/reject (with reason)/unpublish/delete flow, a nearby-duplicate warning on each request, and a reports queue. Stalls an admin adds go live instantly.
-- 🔐 **Login** with Google (Gmail) or an email confirmation link
+- 🔐 **Login** with Google (Gmail) or a one-time code (OTP) sent by email
 - ⭐ **Ratings & reviews**: one per person per stall, editable
 - 👑 **Leaderboard**: King / Queen / Monarch of the Streets (+10 per approved adda, +2 per review), plus a "Top Addas" ranking that uses a Bayesian average
 - 🎒 **Dashboard**: your points, tier, rank, submissions with their status and rejection reasons, and your reviews
@@ -28,7 +28,7 @@ A bold, playful map of the street food that's too small for Google Maps: thele, 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials): **Create credentials → OAuth client ID → Web application**.
 2. Under **Authorized redirect URIs**, add `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
 3. In Supabase, go to **Authentication → Sign In / Providers → Google**, enable it, and paste the Client ID and Secret.
-4. Email login (the confirmation link) is on by default. For real traffic, set up custom SMTP (for example, Resend) under **Authentication → Emails**, because Supabase's built-in mailer is rate-limited.
+4. Email login uses a one-time code (OTP). Supabase only lets you put the code (`{{ .Token }}`) into the **Magic link or OTP** and **Confirm sign up** templates after you set up custom SMTP (for example, Resend) under **Authentication → Emails**, because Supabase's built-in mailer is rate-limited.
 
 ## 3. Set redirect URLs
 

@@ -31,15 +31,15 @@ export default async function Home() {
       <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-6 pt-10 md:grid-cols-[1.25fr_1fr]">
         <div>
           <span className="sticker -rotate-3 bg-gulabi text-sm">Google Maps pe nahi milega 🤫</span>
-          <h1 className="mt-5 font-display text-[3.4rem] font-extrabold leading-[0.92] tracking-tight md:text-[5.5rem]">
+          <h1 className="mt-5 font-display text-[2.9rem] font-extrabold leading-[0.95] tracking-tight sm:text-[3.4rem] md:text-[5.5rem]">
             Gali ka{' '}
             <span className="inline-block rotate-1 rounded-2xl border-[3px] border-ink bg-haldi px-3 shadow-pop">swaad</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg">
+          <p className="mt-6 max-w-md text-base sm:text-lg">
             Thele wale, chai ki tapri, momos ka kona: the tiny legends too small for Google. <b>Find them. Add them. Rate them.</b>{' '}
             Become the <b>King or Queen of the Streets</b>. 👑
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
             <Link href="/submit" className="btn-masala px-5 py-3 text-lg">
               + Add an Adda
             </Link>
@@ -77,14 +77,14 @@ export default async function Home() {
 
       {/* MAP */}
       <section id="map" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">
-        <div className="pop h-[72vh] min-h-[440px] overflow-hidden">
+        <div className="pop h-[60vh] min-h-[380px] overflow-hidden sm:h-[72vh] sm:min-h-[440px]">
           <MapLoader stalls={stalls} />
         </div>
       </section>
 
       {/* HOW IT WORKS */}
       <section className="mx-auto max-w-6xl px-4 py-6">
-        <h2 className="font-display text-4xl font-extrabold">Kaise kaam karta hai?</h2>
+        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Kaise kaam karta hai?</h2>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {[
             { n: 1, t: 'Spot it 📸', d: 'Standing at your favourite thela? Click a photo. Your location is picked up automatically.', bg: 'bg-haldi' },
@@ -103,8 +103,8 @@ export default async function Home() {
       {/* RECENT */}
       {recent && recent.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex items-end justify-between">
-            <h2 className="font-display text-4xl font-extrabold">Taaza on the street 🆕</h2>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Taaza on the street 🆕</h2>
             <Link href="/leaderboard?tab=stalls" className="font-bold underline decoration-2 underline-offset-4">
               Top rated →
             </Link>

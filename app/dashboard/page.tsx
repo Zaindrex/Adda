@@ -7,6 +7,7 @@ import Avatar from '@/components/Avatar'
 import Stars from '@/components/Stars'
 import ProfileForm from './ProfileForm'
 import DeletePendingButton from './DeletePendingButton'
+import AccountCard from './AccountCard'
 
 export const metadata = { title: 'Dashboard — Adda' }
 
@@ -38,13 +39,13 @@ export default async function Dashboard() {
   const pending = (stalls ?? []).filter((s) => s.status === 'pending').length
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
       <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
-        <div className="pop bg-haldi p-6">
+        <div className="pop bg-haldi p-4 sm:p-6">
           <div className="flex items-center gap-4">
             <Avatar name={profile?.display_name} url={profile?.avatar_url} size={72} />
-            <div>
-              <div className="font-display text-3xl font-extrabold leading-tight">{profile?.display_name ?? 'You'}</div>
+            <div className="min-w-0">
+              <div className="break-words font-display text-2xl font-extrabold leading-tight sm:text-3xl">{profile?.display_name ?? 'You'}</div>
               <div className="font-bold">
                 {tier.emoji} {tier.name} · #{rank} on the streets
               </div>
@@ -56,9 +57,9 @@ export default async function Dashboard() {
               { v: me?.stalls_added ?? 0, l: 'addas live' },
               { v: me?.reviews_written ?? 0, l: 'reviews' },
             ].map((x) => (
-              <div key={x.l} className="rounded-xl border-[3px] border-ink bg-white p-3">
-                <div className="font-display text-3xl font-extrabold">{x.v}</div>
-                <div className="text-xs font-bold uppercase">{x.l}</div>
+              <div key={x.l} className="rounded-xl border-[3px] border-ink bg-white p-2 sm:p-3">
+                <div className="font-display text-2xl font-extrabold sm:text-3xl">{x.v}</div>
+                <div className="text-[11px] font-bold uppercase sm:text-xs">{x.l}</div>
               </div>
             ))}
           </div>
@@ -81,6 +82,12 @@ export default async function Dashboard() {
         <ProfileForm userId={user.id} initialName={profile?.display_name ?? ''} initialTitle={profile?.title_pref ?? 'King'} initialAvatar={profile?.avatar_url ?? null} />
       </div>
 
+      <AccountCard
+        email={user.email ?? ''}
+        providers={((user.app_metadata?.providers as string[] | undefined) ?? [user.app_metadata?.provider ?? 'email']).filter(Boolean)}
+        joined={new Date(user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+      />
+
       <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display text-3xl font-extrabold">
@@ -98,8 +105,8 @@ export default async function Dashboard() {
             {(stalls ?? []).map((s) => {
               const st = STATUS[s.status as keyof typeof STATUS]
               return (
-                <li key={s.id} className="pop flex gap-4 p-3">
-                  <img src={s.photo_url} alt="" className="h-24 w-24 shrink-0 rounded-xl border-[3px] border-ink object-cover" />
+                <li key={s.id} className="pop flex gap-3 p-3 sm:gap-4">
+                  <img src={s.photo_url} alt="" className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-xl border-[3px] border-ink object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <Link href={`/stall/${s.id}`} className="truncate font-display text-lg font-extrabold hover:underline">

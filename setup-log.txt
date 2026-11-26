@@ -1,0 +1,50 @@
+==== Adda setup ==== 
+C:\Program Files\nodejs\node.exe
+v24.20.0
+
+up to date in 1s
+==== BUILD ==== 
+
+> adda-apna-adda@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/12) ...
+   Generating static pages (3/12) 
+   Generating static pages (6/12) 
+   Generating static pages (9/12) 
+ ✓ Generating static pages (12/12)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ƒ /                                    1.32 kB        97.8 kB
+├ ƒ /_not-found                          138 B          87.9 kB
+├ ƒ /admin                               1.76 kB         168 kB
+├ ƒ /auth/callback                       0 B                0 B
+├ ƒ /auth/signout                        0 B                0 B
+├ ƒ /dashboard                           1.67 kB         168 kB
+├ ○ /icon.svg                            0 B                0 B
+├ ƒ /leaderboard                         177 B          96.7 kB
+├ ƒ /login                               1.66 kB         159 kB
+├ ƒ /stall/[id]                          3.36 kB         170 kB
+└ ƒ /submit                              5.81 kB         172 kB
++ First Load JS shared by all            87.8 kB
+  ├ chunks/117-9eb79b03ca15159a.js       31.7 kB
+  ├ chunks/fd9d1056-73e5c7545abdc720.js  53.6 kB
+  └ other shared chunks (total)          2.44 kB
+
+
+ƒ Middleware                             87.3 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+==== DONE 0 ==== 

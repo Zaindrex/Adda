@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #14110f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fff6e5;
+  background-image: radial-gradient(rgba(20, 17, 15, 0.09) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: var(--ink);
+}
+
+@layer components {
+  .pop {
+    @apply rounded-2xl border-[3px] border-ink bg-white shadow-pop;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl border-[3px] border-ink px-4 py-2 font-display font-bold shadow-pop-sm transition-transform duration-100 hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-haldi {
+    @apply btn bg-haldi text-ink;
+  }
+  .btn-masala {
+    @apply btn bg-masala text-white;
+  }
+  .btn-white {
+    @apply btn bg-white text-ink;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-cream;
+  }
+  .input {
+    @apply w-full rounded-xl border-[3px] border-ink bg-white px-3 py-2.5 font-body placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-haldi/70;
+  }
+  .label {
+    @apply mb-1.5 block font-display text-sm font-extrabold uppercase tracking-wide;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3 py-1 text-sm font-bold transition-transform hover:-translate-y-0.5;
+  }
+  .chip-on {
+    @apply bg-ink text-cream;
+  }
+  .sticker {
+    @apply inline-block rounded-lg border-[3px] border-ink px-3 py-1 font-display font-extrabold shadow-pop-sm;
+  }
+  .step-num {
+    @apply flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-ink bg-haldi font-display text-lg font-extrabold;
+  }
+}
+
+/* ---------- Leaflet skin ---------- */
+.leaflet-container {
+  font-family: inherit;
+  background: #f3ead8;
+  z-index: 0; /* own stacking context: map layers never cover menus outside the map */
+}
+.adda-pin-wrap {
+  background: transparent;
+  border: none;
+}
+.adda-pin {
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s ease;
+}
+.adda-pin span {
+  transform: rotate(45deg);
+  font-size: 20px;
+  line-height: 1;
+}
+.adda-pin:hover {
+  transform: rotate(-45deg) scale(1.15);
+}
+.leaflet-popup-content-wrapper {
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.leaflet-popup-tip {
+  border: 3px solid var(--ink);
+}
+.leaflet-popup-content {
+  margin: 12px;
+}
+.leaflet-popup-content a {
+  color: inherit !important;
+}
+.leaflet-control-zoom a {
+  border: 2.5px solid var(--ink) !important;
+  font-weight: 800;
+}
+.leaflet-bar {
+  border: none !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+/* scrollbar-less horizontal chip rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
